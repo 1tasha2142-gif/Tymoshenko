@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гра: Сортування списку - Python</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .visualization {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #667eea;
+        }
+        
+        .visualization h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .array-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 10px;
+            height: 300px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .array-element {
+            width: 60px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            padding-bottom: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .array-element.comparing {
+            background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(245, 87, 108, 0.5);
+        }
+        
+        .array-element.sorted {
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .array-element.swapping {
+            animation: swap 0.5s ease;
+        }
+        
+        @keyframes swap {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .code-panel {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 15px;
+            color: #f8f8f2;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .code-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .code-line {
+            padding: 5px 10px;
+            margin: 2px 0;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+            white-space: pre;
+        }
+        
+        .code-line.active {
+            background: rgba(102, 126, 234, 0.3);
+            border-left: 3px solid #667eea;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .info-panel {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-panel h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .speed-control label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Гра: Сортування списку</h1>
+        <p class="subtitle">Вивчаємо алгоритм сортування бульбашкою (Bubble Sort) в Python</p>
+        
+        <div class="info-panel">
+            <h3>📚 Як працює сортування бульбашкою?</h3>
+            <p>Алгоритм порівнює сусідні елементи та міняє їх місцями, якщо вони стоять у неправильному порядку. 
+            Цей процес повторюється, поки список не буде відсортований. Назва "бульбашка" походить від того, 
+            що більші елементи "спливають" в кінець списку, як бульбашки повітря у воді.</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="visualization">
+                <h2>📊 Візуалізація масиву</h2>
+                <div class="array-container" id="arrayContainer"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);"></div>
+                        <span>Невідсортований</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);"></div>
+                        <span>Порівнюється</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);"></div>
+                        <span>Відсортований</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="code-panel">
+                <h2>💻 Код Python</h2>
+                <div id="codeDisplay">
+                    <div class="code-line" data-line="0">def bubble_sort(arr):</div>
+                    <div class="code-line" data-line="1">    n = len(arr)</div>
+                    <div class="code-line" data-line="2">    for i in range(n):</div>
+                    <div class="code-line" data-line="3">        for j in range(0, n-i-1):</div>
+                    <div class="code-line" data-line="4">            if arr[j] > arr[j+1]:</div>
+                    <div class="code-line" data-line="5">                arr[j], arr[j+1] = arr[j+1], arr[j]</div>
+                    <div class="code-line" data-line="6">    return arr</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-primary" onclick="generateNewArray()">🎲 Новий масив</button>
+            <button class="btn-success" onclick="startSorting()">▶️ Почати сортування</button>
+            <button class="btn-secondary" onclick="pauseSorting()">⏸️ Пауза</button>
+            <button class="btn-primary" onclick="stepByStep()">⏭️ Крок</button>
+            <button class="btn-secondary" onclick="resetArray()">🔄 Скинути</button>
+        </div>
+        
+        <div class="speed-control">
+            <label for="speedRange">Швидкість:</label>
+            <input type="range" id="speedRange" min="100" max="2000" value="500" step="100">
+            <span id="speedValue">500ms</span>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Поточний крок</div>
+                <div class="stat-value" id="currentStep">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Порівнянь</div>
+                <div class="stat-value" id="comparisons">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Обмінів</div>
+                <div class="stat-value" id="swaps">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Зовнішній цикл (i)</div>
+                <div class="stat-value" id="outerLoop">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Внутрішній цикл (j)</div>
+                <div class="stat-value" id="innerLoop">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let array = [];
+        let originalArray = [];
+        let sorting = false;
+        let paused = false;
+        let stepMode = false;
+        let stepResolve = null;
+        let speed = 500;
+        let comparisons = 0;
+        let swaps = 0;
+        let currentStep = 0;
+        
+        // Ініціалізація
+        function init() {
+            generateNewArray();
+            document.getElementById('speedRange').addEventListener('input', function(e) {
+                speed = parseInt(e.target.value);
+                document.getElementById('speedValue').textContent = speed + 'ms';
+            });
+        }
+        
+        // Генерація нового масиву
+        function generateNewArray() {
+            stopSorting();
+            array = [];
+            for (let i = 0; i < 8; i++) {
+                array.push(Math.floor(Math.random() * 90) + 10);
+            }
+            originalArray = [...array];
+            renderArray();
+            resetStats();
+        }
+        
+        // Скидання масиву
+        function resetArray() {
+            stopSorting();
+            array = [...originalArray];
+            renderArray();
+            resetStats();
+        }
+        
+        // Відображення масиву
+        function renderArray(highlightIndices = [], sortedIndices = []) {
+            const container = document.getElementById('arrayContainer');
+            container.innerHTML = '';
+            
+            const maxValue = Math.max(...array);
+            
+            array.forEach((value, index) => {
+                const element = document.createElement('div');
+                element.className = 'array-element';
+                
+                if (sortedIndices.includes(index)) {
+                    element.classList.add('sorted');
+                } else if (highlightIndices.includes(index)) {
+                    element.classList.add('comparing');
+                }
+                
+                const height = (value / maxValue) * 250;
+                element.style.height = height + 'px';
+                element.textContent = value;
+                
+                container.appendChild(element);
+            });
+        }
+        
+        // Підсвітка рядка коду
+        function highlightCode(lineNumber) {
+            document.querySelectorAll('.code-line').forEach(line => {
+                line.classList.remove('active');
+            });
+            if (lineNumber >= 0) {
+                document.querySelector(`[data-line="${lineNumber}"]`).classList.add('active');
+            }
+        }
+        
+        // Оновлення статистики
+        function updateStats() {
+            document.getElementById('currentStep').textContent = currentStep;
+            document.getElementById('comparisons').textContent = comparisons;
+            document.getElementById('swaps').textContent = swaps;
+        }
+        
+        function resetStats() {
+            comparisons = 0;
+            swaps = 0;
+            currentStep = 0;
+            updateStats();
+            document.getElementById('outerLoop').textContent = '-';
+            document.getElementById('innerLoop').textContent = '-';
+        }
+        
+        // Затримка з можливістю паузи
+        function delay(ms) {
+            return new Promise(resolve => {
+                if (stepMode) {
+                    stepResolve = resolve;
+                } else {
+                    setTimeout(resolve, ms);
+                }
+            });
+        }
+        
+        // Алгоритм сортування бульбашкою
+        async function bubbleSort() {
+            sorting = true;
+            const n = array.length;
+            let sortedIndices = [];
+            
+            highlightCode(0);
+            await delay(speed);
+            
+            highlightCode(1);
+            await delay(speed);
+            
+            for (let i = 0; i < n; i++) {
+                if (!sorting) return;
+                
+                document.getElementById('outerLoop').textContent = i;
+                highlightCode(2);
+                await delay(speed);
+                
+                for (let j = 0; j < n - i - 1; j++) {
+                    if (!sorting) return;
+                    
+                    document.getElementById('innerLoop').textContent = j;
+                    highlightCode(3);
+                    await delay(speed);
+                    
+                    // Порівняння
+                    renderArray([j, j + 1], sortedIndices);
+                    highlightCode(4);
+                    comparisons++;
+                    currentStep++;
+                    updateStats();
+                    await delay(speed);
+                    
+                    if (array[j] > array[j + 1]) {
+                        // Обмін
+                        highlightCode(5);
+                        await delay(speed);
+                        
+                        // Анімація обміну
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                        swaps++;
+                        currentStep++;
+                        updateStats();
+                        
+                        renderArray([j, j + 1], sortedIndices);
+                        await delay(speed);
+                    }
+                }
+                
+                // Додаємо останній елемент до відсортованих
+                sortedIndices.push(n - i - 1);
+                renderArray([], sortedIndices);
+                await delay(speed);
+            }
+            
+            // Всі елементи відсортовані
+            sortedIndices = Array.from({length: n}, (_, i) => i);
+            renderArray([], sortedIndices);
+            highlightCode(6);
+            await delay(speed);
+            
+            sorting = false;
+            alert('✅ Сортування завершено!');
+        }
+        
+        // Керування сортуванням
+        function startSorting() {
+            if (!sorting) {
+                stepMode = false;
+                paused = false;
+                bubbleSort();
+            } else if (paused) {
+                paused = false;
+                stepMode = false;
+                if (stepResolve) {
+                    stepResolve();
+                    stepResolve = null;
+                }
+            }
+        }
+        
+        function pauseSorting() {
+            if (sorting) {
+                paused = true;
+                stepMode = true;
+            }
+        }
+        
+        function stepByStep() {
+            if (!sorting) {
+                stepMode = true;
+                paused = true;
+                bubbleSort();
+            } else if (stepResolve) {
+                stepResolve();
+                stepResolve = null;
+            }
+        }
+        
+        function stopSorting() {
+            sorting = false;
+            paused = false;
+            stepMode = false;
+            if (stepResolve) {
+                stepResolve();
+                stepResolve = null;
+            }
+        }
+        
+        // Запуск
+        init();
+    </script>
+</body>
+</html>
